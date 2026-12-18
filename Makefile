@@ -3,6 +3,11 @@ ORPHAN_BINARY := itential-orphan-archiver
 VERSION     ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo "dev")
 LDFLAGS     := -s -w -X main.version=$(VERSION)
 OUTDIR      := dist
+
+# Build fully static binaries. Without this, a native linux/amd64 build on the
+# GitHub runner (Ubuntu, glibc 2.39) links against the runner's glibc and fails
+# on RHEL 8 (glibc 2.28) with "GLIBC_2.32/2.34 not found".
+export CGO_ENABLED := 0
 .PHONY: all mac linux windows clean test coverage hooks
 all: mac linux windows
 
